@@ -1,14 +1,5 @@
 const prisma = require('./prisma');
 
-const getUsers = async () => {
-  try {
-    return await prisma.user.findMany();
-  } catch (error) {
-    console.error('Error getting users:', error);
-    throw error;
-  }
-};
-
 const addUser = async (userData) => {
   try {
     return await prisma.user.create({
@@ -37,17 +28,6 @@ const findUserByEmail = async (email) => {
   }
 };
 
-const findUserByUsername = async (username) => {
-  try {
-    return await prisma.user.findUnique({
-      where: { username }
-    });
-  } catch (error) {
-    console.error('Error finding user by username:', error);
-    throw error;
-  }
-};
-
 const findUserByEmailOrUsername = async (email, username) => {
   try {
     return await prisma.user.findFirst({
@@ -65,9 +45,7 @@ const findUserByEmailOrUsername = async (email, username) => {
 };
 
 module.exports = {
-  getUsers,
   addUser,
   findUserByEmail,
-  findUserByUsername,
   findUserByEmailOrUsername
 };

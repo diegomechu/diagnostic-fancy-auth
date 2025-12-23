@@ -1,24 +1,57 @@
 # Fancy Auth
 
-Sistema de autenticación desarrollado con Node.js, Express, MySQL, Prisma ORM, React + Vite y Tailwind CSS.
+Sistema de autenticación desarrollado con Node.js, Express, MySQL, Prisma ORM, Redis, React + Vite y Tailwind CSS.
+
+## ⚡ Inicio Rápido
+
+1. **Clonar el repositorio**
+   ```bash
+   git clone <url-del-repositorio>
+   cd "Fancy Auth"
+   ```
+
+2. **Instalar dependencias**
+   ```bash
+   npm install              # Backend
+   cd frontend && npm install && cd ..  # Frontend
+   ```
+
+3. **Configurar variables de entorno**
+   - Crear archivo `.env` en la raíz con las variables necesarias (ver sección de configuración)
+
+4. **Configurar base de datos**
+   - Crear base de datos MySQL: `CREATE DATABASE fancy_auth;`
+   - Ejecutar: `npm run prisma:generate && npm run prisma:migrate`
+
+5. **Iniciar servicios**
+   ```bash
+   # Terminal 1 - Backend
+   npm run dev
+   
+   # Terminal 2 - Frontend
+   cd frontend && npm run dev
+   ```
 
 ## 📋 Requisitos Previos
 
 - Node.js (v18 o superior)
 - MySQL (v8 o superior)
+- Redis (v6 o superior)
 - npm o yarn
 
 ## 🚀 Clonar el Repositorio
 
 ```bash
 git clone <url-del-repositorio>
-cd diagnostic-fancy-login
+cd "Fancy Auth"
 ```
+
+**Nota:** Reemplaza `<url-del-repositorio>` con la URL real de tu repositorio Git.
 
 ## 📁 Estructura del Proyecto
 
 ```
-diagnostic-fancy-login/
+Fancy Auth/
 ├── api/                    # Backend (Node.js + Express)
 │   ├── controllers/        # Controladores de autenticación
 │   ├── routes/            # Rutas de la API
@@ -38,6 +71,8 @@ diagnostic-fancy-login/
 
 ## ⚙️ Configuración
 
+Sigue estos pasos en orden para configurar el proyecto:
+
 ### 1. Instalar Dependencias del Backend
 
 En la raíz del proyecto:
@@ -54,12 +89,16 @@ Crea un archivo `.env` en la raíz del proyecto:
 PORT=3000
 JWT_SECRET=tu-clave-secreta-super-segura-cambia-esto-en-produccion
 DATABASE_URL="mysql://usuario:contraseña@localhost:3306/fancy_auth"
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
 ```
 
 **Reemplaza:**
 - `usuario`: Tu usuario de MySQL (ej: `root` o `Diego`)
 - `contraseña`: Tu contraseña de MySQL
 - `fancy_auth`: Nombre de tu base de datos
+- `REDIS_PASSWORD`: Deja vacío si Redis no tiene contraseña, o agrega la contraseña si está configurada
 
 ### 3. Configurar la Base de Datos
 
@@ -83,7 +122,34 @@ npm run prisma:migrate
 
 Esto creará automáticamente la tabla `users` en tu base de datos.
 
-### 4. Instalar Dependencias del Frontend
+### 4. Instalar y Configurar Redis
+
+#### Windows:
+Descarga Redis desde [Memurai](https://www.memurai.com/) o usa WSL2 con Redis.
+
+#### macOS:
+```bash
+brew install redis
+brew services start redis
+```
+
+#### Linux (Ubuntu/Debian):
+```bash
+sudo apt-get update
+sudo apt-get install redis-server
+sudo systemctl start redis-server
+sudo systemctl enable redis-server
+```
+
+#### Verificar que Redis esté corriendo:
+```bash
+redis-cli ping
+# Debería responder: PONG
+```
+
+**Nota:** Redis se usa para la blacklist de tokens JWT, permitiendo invalidar tokens de forma persistente incluso después de reiniciar el servidor.
+
+### 5. Instalar Dependencias del Frontend
 
 ```bash
 cd frontend
@@ -92,6 +158,11 @@ cd ..
 ```
 
 ## 🏃 Ejecutar los Servicios
+
+**⚠️ Importante:** Antes de ejecutar los servicios, asegúrate de que:
+- MySQL esté corriendo y la base de datos `fancy_auth` esté creada
+- Redis esté corriendo (verifica con `redis-cli ping`)
+- El archivo `.env` esté configurado correctamente
 
 ### Backend (API)
 
@@ -187,9 +258,10 @@ Health check del servidor.
 
 - Passwords hasheados con bcrypt
 - Tokens JWT con expiración de 24 horas
-- Blacklist de tokens en logout
+- Blacklist de tokens en logout usando Redis (persistente y distribuida)
 - Validación de edad (solo usuarios mayores de 18 años)
 - Protección de rutas (usuarios no autenticados no pueden acceder a `/home`)
+- Middleware de autenticación que verifica tokens y blacklist
 
 ## 📝 Comandos Útiles
 
@@ -218,6 +290,13 @@ npm run preview      # Previsualizar build de producción
 - Verifica que MySQL esté corriendo
 - Confirma que las credenciales en `.env` sean correctas
 - Asegúrate de que la base de datos `fancy_auth` exista
+
+### Error de conexión a Redis
+
+- Verifica que Redis esté corriendo: `redis-cli ping`
+- Confirma que las variables `REDIS_HOST` y `REDIS_PORT` en `.env` sean correctas
+- Si Redis tiene contraseña, asegúrate de configurar `REDIS_PASSWORD` en `.env`
+- En Windows, verifica que el servicio de Redis esté iniciado
 
 ### Error de CORS
 
